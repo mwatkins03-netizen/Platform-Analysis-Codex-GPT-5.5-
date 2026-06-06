@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive platform analysis worksheet for studying digital interfaces, business models, data practices, algorithms, user behavior, incentives, benefits, harms, and redesigns.">
+  <title>Platform Analysis Worksheet</title>
+  <style>
+    :root {
+      --um-red: #c8102e;
+      --um-red-dark: #980d23;
+      --um-navy: #13294b;
+      --um-navy-soft: #203c67;
+      --um-powder: #5eb6e4;
+      --um-powder-light: #eaf6fd;
+      --um-gray: #75787b;
+      --um-gray-light: #eef0f2;
+      --ink: #152033;
+      --muted: #5a6575;
+      --line: #d7dee8;
+      --paper: #ffffff;
+      --wash: #f6f8fb;
+      --success: #226b47;
+      --warning: #8a5200;
+      --shadow: 0 20px 45px rgba(19, 41, 75, 0.12);
+      --radius: 8px;
+      --font-sans: "Open Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Merriweather", Georgia, "Times New Roman", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, rgba(94, 182, 228, 0.16), rgba(246, 248, 251, 0) 380px),
+        var(--wash);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    a {
+      color: var(--um-red);
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.18em;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -100px;
+      z-index: 5;
+      background: var(--paper);
+      color: var(--um-navy);
+      padding: 0.7rem 1rem;
+      border: 2px solid var(--um-red);
+      border-radius: var(--radius);
+      transition: top 0.18s ease;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    .sprite {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--um-navy);
+      color: var(--paper);
+      border-bottom: 5px solid var(--um-red);
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1.25rem;
+      align-items: center;
+      padding: clamp(1.25rem, 3vw, 2.25rem);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0 0 0.7rem;
+      color: #dceeff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    legend {
+      font-family: var(--font-serif);
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 13ch;
+      font-size: clamp(2.1rem, 5vw, 4.2rem);
+      font-weight: 800;
+    }
+
+    .masthead p {
+      max-width: 760px;
+      margin: 1rem 0 0;
+      color: #edf6ff;
+      font-size: clamp(1rem, 1.4vw, 1.18rem);
+    }
+
+    .privacy-badge {
+      align-self: stretch;
+      display: grid;
+      gap: 0.7rem;
+      min-width: min(330px, 100%);
+      max-width: 380px;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .privacy-badge strong {
+      display: flex;
+      gap: 0.55rem;
+      align-items: center;
+      font-size: 1rem;
+    }
+
+    .privacy-badge span {
+      color: #e9f6ff;
+      font-size: 0.93rem;
+    }
+
+    .platform-diagram {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.2rem;
+    }
+
+    .diagram-node {
+      min-height: 46px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .diagram-node svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .top-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 1rem clamp(1rem, 3vw, 2.25rem);
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .progress-meter {
+      position: relative;
+      height: 0.72rem;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--um-gray-light);
+    }
+
+    .progress-meter span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--um-red), var(--um-powder));
+      transition: width 0.2s ease;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      justify-content: flex-end;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.72rem 0.95rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      background: var(--um-navy);
+      color: var(--paper);
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+
+    .button:hover {
+      background: var(--um-navy-soft);
+    }
+
+    .button:active {
+      transform: translateY(1px);
+    }
+
+    .button.secondary {
+      background: var(--paper);
+      border-color: var(--line);
+      color: var(--um-navy);
+    }
+
+    .button.secondary:hover {
+      border-color: var(--um-navy);
+      background: var(--um-powder-light);
+    }
+
+    .button.red {
+      background: var(--um-red);
+    }
+
+    .button.red:hover {
+      background: var(--um-red-dark);
+    }
+
+    .icon {
+      width: 1.15em;
+      height: 1.15em;
+      flex: 0 0 auto;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    main {
+      padding: clamp(1rem, 3vw, 2.25rem);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(330px, 430px);
+      gap: clamp(1rem, 2vw, 1.5rem);
+      align-items: start;
+    }
+
+    .worksheet {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .section-card,
+    .output-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    fieldset.section-card {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.85rem;
+      align-items: center;
+      padding: 1rem 1rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      background: var(--um-powder-light);
+      color: var(--um-navy);
+    }
+
+    legend {
+      display: contents;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--um-navy);
+    }
+
+    .legend-text {
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .legend-text span {
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.93rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .section-body {
+      display: grid;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .field-grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .field {
+      display: grid;
+      gap: 0.4rem;
+      min-width: 0;
+    }
+
+    label,
+    .group-label {
+      color: var(--um-navy);
+      font-size: 0.93rem;
+      font-weight: 800;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #b9c3d1;
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      padding: 0.72rem 0.78rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    textarea {
+      min-height: 116px;
+      resize: vertical;
+    }
+
+    .output-textarea {
+      min-height: 510px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.98rem;
+      line-height: 1.58;
+      background: #fbfcff;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid rgba(94, 182, 228, 0.65);
+      outline-offset: 2px;
+      border-color: var(--um-navy);
+      box-shadow: 0 0 0 4px rgba(94, 182, 228, 0.2);
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .check-item {
+      min-height: 48px;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .check-item:hover {
+      border-color: var(--um-powder);
+      background: var(--um-powder-light);
+    }
+
+    .check-item input {
+      width: 1.05rem;
+      height: 1.05rem;
+      margin: 0.18rem 0 0;
+      accent-color: var(--um-red);
+      flex: 0 0 auto;
+    }
+
+    .check-item span {
+      line-height: 1.32;
+    }
+
+    .scale-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(140px, 220px);
+      gap: 1rem;
+      align-items: end;
+    }
+
+    .output-panel {
+      position: sticky;
+      top: 1rem;
+      overflow: hidden;
+    }
+
+    .output-head {
+      display: grid;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--um-navy);
+      color: var(--paper);
+    }
+
+    .output-title {
+      display: flex;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .output-title h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .output-head p {
+      margin: 0;
+      color: #edf6ff;
+      font-size: 0.92rem;
+    }
+
+    .output-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .copy-status {
+      min-height: 1.35rem;
+      color: #e9f6ff;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .output-body {
+      padding: 1rem;
+    }
+
+    .mini-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin-top: 0.8rem;
+      padding: 0.72rem;
+      border: 1px solid #cae5f5;
+      border-radius: var(--radius);
+      background: var(--um-powder-light);
+      color: var(--um-navy);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    footer {
+      display: grid;
+      gap: 0.4rem;
+      margin: 1.5rem clamp(1rem, 3vw, 2.25rem) 2rem;
+      padding: 1rem;
+      border-left: 5px solid var(--um-red);
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer strong {
+      color: var(--um-navy);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .masthead,
+      .top-tools,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .privacy-badge {
+        max-width: none;
+      }
+
+      .output-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        font-size: 15px;
+      }
+
+      .masthead,
+      main {
+        padding: 1rem;
+      }
+
+      .top-tools {
+        padding: 0.9rem 1rem;
+      }
+
+      h1 {
+        max-width: 11ch;
+      }
+
+      .field-grid,
+      .field-grid.three,
+      .scale-row,
+      .check-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        grid-template-columns: 1fr;
+      }
+
+      .section-icon {
+        width: 38px;
+        height: 38px;
+      }
+
+      .button {
+        width: 100%;
+      }
+
+      .actions-row,
+      .output-actions {
+        width: 100%;
+      }
+
+      .output-textarea {
+        min-height: 430px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      header,
+      .top-tools,
+      .output-actions,
+      .mini-note {
+        box-shadow: none;
+      }
+
+      .workspace {
+        display: block;
+      }
+
+      .section-card,
+      .output-panel {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+      <path d="M12 14v2"></path>
+    </symbol>
+    <symbol id="icon-window" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+      <path d="M3 9h18"></path>
+      <path d="M7 7h.01"></path>
+      <path d="M11 7h.01"></path>
+      <path d="M7 13h5"></path>
+      <path d="M7 16h10"></path>
+    </symbol>
+    <symbol id="icon-model" viewBox="0 0 24 24">
+      <path d="M12 2v20"></path>
+      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"></path>
+    </symbol>
+    <symbol id="icon-database" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+      <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path>
+      <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path>
+    </symbol>
+    <symbol id="icon-nodes" viewBox="0 0 24 24">
+      <circle cx="6" cy="6" r="3"></circle>
+      <circle cx="18" cy="6" r="3"></circle>
+      <circle cx="12" cy="18" r="3"></circle>
+      <path d="M8.5 7.8 10.5 15"></path>
+      <path d="m15.5 7.8-2 7.2"></path>
+      <path d="M9 6h6"></path>
+    </symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path>
+      <circle cx="9.5" cy="7" r="4"></circle>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+    </symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <circle cx="12" cy="12" r="5"></circle>
+      <circle cx="12" cy="12" r="1"></circle>
+    </symbol>
+    <symbol id="icon-benefit" viewBox="0 0 24 24">
+      <path d="M20 6 9 17l-5-5"></path>
+      <path d="M15 6h5v5"></path>
+    </symbol>
+    <symbol id="icon-harm" viewBox="0 0 24 24">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      <path d="M12 8v4"></path>
+      <path d="M12 16h.01"></path>
+    </symbol>
+    <symbol id="icon-redesign" viewBox="0 0 24 24">
+      <path d="m14 6 4 4"></path>
+      <path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4z"></path>
+      <path d="M13 7 17 11"></path>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+      <path d="M21 3v6h-6"></path>
+    </symbol>
+    <symbol id="icon-outline" viewBox="0 0 24 24">
+      <path d="M8 6h13"></path>
+      <path d="M8 12h13"></path>
+      <path d="M8 18h13"></path>
+      <path d="M3 6h.01"></path>
+      <path d="M3 12h.01"></path>
+      <path d="M3 18h.01"></path>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#worksheet">Skip to worksheet</a>
+
+  <div class="app-shell">
+    <header>
+      <div class="masthead">
+        <div>
+          <p class="eyebrow">
+            <svg class="icon" aria-hidden="true"><use href="#icon-window"></use></svg>
+            Digital Platform Study
+          </p>
+          <h1>Platform Analysis Worksheet</h1>
+          <p>Analyze how a platform organizes attention, money, data, algorithms, user action, social value, risk, and redesign possibilities.</p>
+        </div>
+
+        <aside class="privacy-badge" aria-label="Privacy notice">
+          <strong>
+            <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+            Private by design
+          </strong>
+          <span>This page runs only in the browser. It does not collect, store, or transmit student work.</span>
+          <div class="platform-diagram" role="img" aria-label="Interface, data, and incentives as connected parts of a platform">
+            <span class="diagram-node"><svg class="icon" aria-hidden="true"><use href="#icon-window"></use></svg></span>
+            <span class="diagram-node"><svg class="icon" aria-hidden="true"><use href="#icon-database"></use></svg></span>
+            <span class="diagram-node"><svg class="icon" aria-hidden="true"><use href="#icon-target"></use></svg></span>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <form id="analysisForm" autocomplete="off">
+      <div class="top-tools" aria-label="Worksheet progress and actions">
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="progressText">0 of 21 prompts started</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="progressText">
+            <span id="progressBar"></span>
+          </div>
+        </div>
+        <div class="actions-row">
+          <button class="button secondary" type="reset">
+            <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+            Reset fields
+          </button>
+          <a class="button red" href="#final-response">
+            <svg class="icon" aria-hidden="true"><use href="#icon-outline"></use></svg>
+            Final outline
+          </a>
+        </div>
+      </div>
+
+      <main id="worksheet">
+        <div class="workspace">
+          <div class="worksheet" aria-label="Platform analysis prompts">
+            <fieldset class="section-card">
+              <legend>
+                <span class="section-head">
+                  <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-window"></use></svg></span>
+                  <span class="legend-text">
+                    Platform and Interface
+                    <span>Identify the platform, its surface design, and the user actions the interface makes easy or difficult.</span>
+                  </span>
+                </span>
+              </legend>
+              <div class="section-body">
+                <div class="field-grid three">
+                  <div class="field">
+                    <label for="platformName">Platform name</label>
+                    <input id="platformName" name="platformName" data-field data-required type="text" placeholder="TikTok, Canvas, Amazon, Spotify">
+                  </div>
+                  <div class="field">
+                    <label for="platformType">Platform type</label>
+                    <select id="platformType" name="platformType" data-field data-required>
+                      <option value="">Select type</option>
+                      <option>Social media</option>
+                      <option>Learning management system</option>
+                      <option>Marketplace</option>
+                      <option>Streaming or media</option>
+                      <option>Search or discovery</option>
+                      <option>Productivity or workplace</option>
+                      <option>Gaming or virtual world</option>
+                      <option>Other digital service</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="primaryUsers">Primary users</label>
+                    <input id="primaryUsers" name="primaryUsers" data-field data-required type="text" placeholder="students, creators, buyers, fans">
+                  </div>
+                </div>
+
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="mainTasks">Main user tasks</label>
+                    <textarea id="mainTasks" name="mainTasks" data-field data-required placeholder="List the most common actions users take on the platform."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="interfaceEvidence">Interface evidence</label>
+                    <textarea id="interfaceEvidence" name="interfaceEvidence" data-field data-required placeholder="Describe menus, feeds, notifications, defaults, friction, affordances, or dark patterns."></textarea>
+                  </div>
+                </div>
+
+                <div class="field" role="group" aria-labelledby="interfaceSignalsLabel">
+                  <span id="interfaceSignalsLabel" class="group-label">Interface signals</span>
+                  <div class="check-grid">
+                    <label class="check-item"><input type="checkbox" data-check data-group="interfaceSignals" value="navigation and layout cues"> <span>Navigation cues</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="interfaceSignals" value="default settings"> <span>Default settings</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="interfaceSignals" value="notifications and alerts"> <span>Notifications</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="interfaceSignals" value="likes, shares, saves, or visible metrics"> <span>Visible metrics</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="interfaceSignals" value="friction or hidden choices"> <span>Friction</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="interfaceSignals" value="accessibility supports or barriers"> <span>Accessibility</span></label>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="section-card">
+              <legend>
+                <span class="section-head">
+                  <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-model"></use></svg></span>
+                  <span class="legend-text">
+                    Business Model
+                    <span>Connect the interface to revenue, growth, market position, and financial priorities.</span>
+                  </span>
+                </span>
+              </legend>
+              <div class="section-body">
+                <div class="field" role="group" aria-labelledby="revenueLabel">
+                  <span id="revenueLabel" class="group-label">Revenue sources</span>
+                  <div class="check-grid">
+                    <label class="check-item"><input type="checkbox" data-check data-group="revenue" value="advertising"> <span>Advertising</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="revenue" value="subscriptions"> <span>Subscriptions</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="revenue" value="transaction or marketplace fees"> <span>Fees</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="revenue" value="freemium upgrades"> <span>Freemium</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="revenue" value="institutional contracts"> <span>Institutional contracts</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="revenue" value="creator, seller, or partner monetization"> <span>Creator or partner revenue</span></label>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="businessModel">Business model analysis</label>
+                    <textarea id="businessModel" name="businessModel" data-field data-required placeholder="Explain how the platform makes money or gains institutional value."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="marketPosition">Market or institutional position</label>
+                    <textarea id="marketPosition" name="marketPosition" data-field placeholder="Describe network effects, lock-in, scale, brand trust, or alternatives."></textarea>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="section-card">
+              <legend>
+                <span class="section-head">
+                  <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-database"></use></svg></span>
+                  <span class="legend-text">
+                    Data Practices
+                    <span>Map what the platform asks for, observes, infers, shares, or makes difficult to control.</span>
+                  </span>
+                </span>
+              </legend>
+              <div class="section-body">
+                <div class="field" role="group" aria-labelledby="dataTypesLabel">
+                  <span id="dataTypesLabel" class="group-label">Data involved</span>
+                  <div class="check-grid">
+                    <label class="check-item"><input type="checkbox" data-check data-group="dataTypes" value="profile data"> <span>Profile data</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="dataTypes" value="behavioral or engagement data"> <span>Behavior data</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="dataTypes" value="location data"> <span>Location data</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="dataTypes" value="content, messages, uploads, or submissions"> <span>User content</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="dataTypes" value="device, browser, or network data"> <span>Device data</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="dataTypes" value="inferred traits, interests, scores, or categories"> <span>Inferences</span></label>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="dataPractices">Collection and use</label>
+                    <textarea id="dataPractices" name="dataPractices" data-field data-required placeholder="Describe what data seems necessary, what seems extra, and how it might be used."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="userControl">User control and transparency</label>
+                    <textarea id="userControl" name="userControl" data-field placeholder="Analyze privacy settings, consent, deletion, portability, or policy clarity."></textarea>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="section-card">
+              <legend>
+                <span class="section-head">
+                  <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-nodes"></use></svg></span>
+                  <span class="legend-text">
+                    Algorithmic Features
+                    <span>Examine automated ranking, recommendation, moderation, prediction, scoring, or personalization.</span>
+                  </span>
+                </span>
+              </legend>
+              <div class="section-body">
+                <div class="field" role="group" aria-labelledby="algorithmFeaturesLabel">
+                  <span id="algorithmFeaturesLabel" class="group-label">Algorithmic features</span>
+                  <div class="check-grid">
+                    <label class="check-item"><input type="checkbox" data-check data-group="algorithmFeatures" value="ranking or feed ordering"> <span>Ranking</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="algorithmFeatures" value="recommendations"> <span>Recommendations</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="algorithmFeatures" value="search results"> <span>Search</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="algorithmFeatures" value="content moderation or safety filters"> <span>Moderation</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="algorithmFeatures" value="ad targeting or pricing"> <span>Ad targeting</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="algorithmFeatures" value="prediction, scoring, or automation"> <span>Prediction</span></label>
+                  </div>
+                </div>
+                <div class="scale-row">
+                  <div class="field">
+                    <label for="algorithmEvidence">Algorithmic evidence</label>
+                    <textarea id="algorithmEvidence" name="algorithmEvidence" data-field data-required placeholder="Describe patterns, visible explanations, controls, or results that imply algorithmic decisions."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="algorithmVisibility">Visibility level</label>
+                    <select id="algorithmVisibility" name="algorithmVisibility" data-field>
+                      <option value="">Select visibility</option>
+                      <option>mostly visible and explainable</option>
+                      <option>partly visible through interface cues</option>
+                      <option>mostly hidden or hard to audit</option>
+                      <option>unclear from available evidence</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="section-card">
+              <legend>
+                <span class="section-head">
+                  <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg></span>
+                  <span class="legend-text">
+                    User Behaviors
+                    <span>Study what users repeatedly do, how communities form, and how norms emerge.</span>
+                  </span>
+                </span>
+              </legend>
+              <div class="section-body">
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="userBehaviors">Common behaviors</label>
+                    <textarea id="userBehaviors" name="userBehaviors" data-field data-required placeholder="Describe posting, scrolling, searching, buying, submitting, sharing, lurking, reviewing, or competing."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="communityNorms">Norms and social pressures</label>
+                    <textarea id="communityNorms" name="communityNorms" data-field placeholder="Describe reputation, status, peer pressure, harassment, collaboration, reciprocity, or performativity."></textarea>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="section-card">
+              <legend>
+                <span class="section-head">
+                  <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-target"></use></svg></span>
+                  <span class="legend-text">
+                    Incentives
+                    <span>Compare what the platform wants, what users want, and where those interests collide.</span>
+                  </span>
+                </span>
+              </legend>
+              <div class="section-body">
+                <div class="field-grid three">
+                  <div class="field">
+                    <label for="platformIncentives">Platform incentives</label>
+                    <textarea id="platformIncentives" name="platformIncentives" data-field data-required placeholder="Growth, engagement, retention, ad views, transactions, compliance, data quality."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="userIncentives">User incentives</label>
+                    <textarea id="userIncentives" name="userIncentives" data-field data-required placeholder="Convenience, entertainment, belonging, income, grades, visibility, speed, information."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="incentiveConflicts">Tensions or tradeoffs</label>
+                    <textarea id="incentiveConflicts" name="incentiveConflicts" data-field placeholder="Explain conflicts between user well-being, public interest, and platform goals."></textarea>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="section-card">
+              <legend>
+                <span class="section-head">
+                  <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-benefit"></use></svg></span>
+                  <span class="legend-text">
+                    Benefits
+                    <span>Describe who gains value from the platform and under what conditions that value is meaningful.</span>
+                  </span>
+                </span>
+              </legend>
+              <div class="section-body">
+                <div class="field" role="group" aria-labelledby="benefitAreasLabel">
+                  <span id="benefitAreasLabel" class="group-label">Benefit areas</span>
+                  <div class="check-grid">
+                    <label class="check-item"><input type="checkbox" data-check data-group="benefitAreas" value="access to information"> <span>Information access</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="benefitAreas" value="community or belonging"> <span>Community</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="benefitAreas" value="economic opportunity"> <span>Economic opportunity</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="benefitAreas" value="learning or skill development"> <span>Learning</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="benefitAreas" value="convenience or efficiency"> <span>Convenience</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="benefitAreas" value="creative expression or visibility"> <span>Expression</span></label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="benefits">Benefit analysis</label>
+                  <textarea id="benefits" name="benefits" data-field data-required placeholder="Explain the strongest benefits and who receives them."></textarea>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="section-card">
+              <legend>
+                <span class="section-head">
+                  <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-harm"></use></svg></span>
+                  <span class="legend-text">
+                    Harms and Risks
+                    <span>Assess privacy, equity, labor, safety, attention, misinformation, and social consequences.</span>
+                  </span>
+                </span>
+              </legend>
+              <div class="section-body">
+                <div class="field" role="group" aria-labelledby="harmAreasLabel">
+                  <span id="harmAreasLabel" class="group-label">Risk areas</span>
+                  <div class="check-grid">
+                    <label class="check-item"><input type="checkbox" data-check data-group="harmAreas" value="privacy or surveillance risk"> <span>Privacy</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="harmAreas" value="bias or discrimination"> <span>Bias</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="harmAreas" value="misinformation or manipulation"> <span>Misinformation</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="harmAreas" value="attention, addiction, or well-being concerns"> <span>Well-being</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="harmAreas" value="labor exploitation or creator precarity"> <span>Labor</span></label>
+                    <label class="check-item"><input type="checkbox" data-check data-group="harmAreas" value="harassment, exclusion, or safety issues"> <span>Safety</span></label>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="harms">Harm analysis</label>
+                    <textarea id="harms" name="harms" data-field data-required placeholder="Explain concrete harms, likely affected groups, and the evidence behind your concern."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="affectedGroups">Affected groups</label>
+                    <textarea id="affectedGroups" name="affectedGroups" data-field placeholder="Name who may be protected, excluded, targeted, disadvantaged, or made more vulnerable."></textarea>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="section-card">
+              <legend>
+                <span class="section-head">
+                  <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-redesign"></use></svg></span>
+                  <span class="legend-text">
+                    Redesign Proposal
+                    <span>Propose a change that improves the platform while acknowledging tradeoffs and evaluation criteria.</span>
+                  </span>
+                </span>
+              </legend>
+              <div class="section-body">
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="redesign">Redesign idea</label>
+                    <textarea id="redesign" name="redesign" data-field data-required placeholder="Describe one interface, policy, data, or algorithmic redesign."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="redesignRationale">Rationale and tradeoffs</label>
+                    <textarea id="redesignRationale" name="redesignRationale" data-field data-required placeholder="Explain what the redesign would improve, what it might cost, and how success could be measured."></textarea>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <aside class="output-panel" id="final-response" aria-labelledby="finalResponseHeading">
+            <div class="output-head">
+              <div class="output-title">
+                <h2 id="finalResponseHeading">Academic Paragraph Outline</h2>
+                <svg class="icon" aria-hidden="true"><use href="#icon-outline"></use></svg>
+              </div>
+              <p>The outline updates from the worksheet fields and stays on this page only.</p>
+              <div class="output-actions">
+                <button class="button red" type="button" id="copyButton">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+                  Copy response
+                </button>
+              </div>
+              <div class="copy-status" id="copyStatus" aria-live="polite"></div>
+            </div>
+            <div class="output-body">
+              <label class="sr-only" for="finalResponse">Generated academic paragraph outline</label>
+              <textarea id="finalResponse" class="output-textarea" readonly></textarea>
+              <div class="mini-note">
+                <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+                <span>No cookies, analytics, external scripts, database calls, or browser storage are used.</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </form>
+
+    <footer>
+      <strong>Attribution: AI-assisted educational worksheet by Marc Watkins. CC-by License.</strong>
+      <span>Designed for Blackboard embedding and GitHub Pages hosting as a single static HTML file.</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var form = document.getElementById("analysisForm");
+      var output = document.getElementById("finalResponse");
+      var copyButton = document.getElementById("copyButton");
+      var copyStatus = document.getElementById("copyStatus");
+      var progressText = document.getElementById("progressText");
+      var progressPercent = document.getElementById("progressPercent");
+      var progressBar = document.getElementById("progressBar");
+      var progressMeter = document.querySelector(".progress-meter");
+
+      var requiredGroups = [
+        "interfaceSignals",
+        "revenue",
+        "dataTypes",
+        "algorithmFeatures",
+        "benefitAreas",
+        "harmAreas"
+      ];
+
+      function fieldValue(id, fallback) {
+        var element = document.getElementById(id);
+        if (!element) {
+          return fallback;
+        }
+        var value = element.value.trim();
+        return value || fallback;
+      }
+
+      function checkedValues(groupName, fallback) {
+        var boxes = Array.prototype.slice.call(document.querySelectorAll('[data-group="' + groupName + '"]'));
+        var values = boxes.filter(function (box) {
+          return box.checked;
+        }).map(function (box) {
+          return box.value;
+        });
+        return values.length ? joinList(values) : fallback;
+      }
+
+      function joinList(items) {
+        if (items.length === 0) {
+          return "";
+        }
+        if (items.length === 1) {
+          return items[0];
+        }
+        if (items.length === 2) {
+          return items[0] + " and " + items[1];
+        }
+        return items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
+      }
+
+      function sentence(text) {
+        var cleaned = String(text || "").trim();
+        if (!cleaned) {
+          return "";
+        }
+        if (/[.!?]$/.test(cleaned)) {
+          return cleaned;
+        }
+        return cleaned + ".";
+      }
+
+      function lowerFirst(text) {
+        var cleaned = String(text || "").trim();
+        if (!cleaned || cleaned.charAt(0) === "[") {
+          return cleaned;
+        }
+        return cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
+      }
+
+      function generateOutline() {
+        var platform = fieldValue("platformName", "[platform name]");
+        var type = lowerFirst(fieldValue("platformType", "[platform type]"));
+        var users = fieldValue("primaryUsers", "[primary users]");
+        var tasks = fieldValue("mainTasks", "[main user tasks]");
+        var interfaceEvidence = fieldValue("interfaceEvidence", "[interface evidence]");
+        var interfaceSignals = checkedValues("interfaceSignals", "[interface signals]");
+        var revenue = checkedValues("revenue", "[revenue sources]");
+        var businessModel = fieldValue("businessModel", "[business model analysis]");
+        var marketPosition = fieldValue("marketPosition", "[market or institutional position]");
+        var dataTypes = checkedValues("dataTypes", "[data types]");
+        var dataPractices = fieldValue("dataPractices", "[data collection and use]");
+        var userControl = fieldValue("userControl", "[user control and transparency]");
+        var algorithmFeatures = checkedValues("algorithmFeatures", "[algorithmic features]");
+        var algorithmEvidence = fieldValue("algorithmEvidence", "[algorithmic evidence]");
+        var algorithmVisibility = fieldValue("algorithmVisibility", "[algorithm visibility]");
+        var userBehaviors = fieldValue("userBehaviors", "[common user behaviors]");
+        var communityNorms = fieldValue("communityNorms", "[community norms and pressures]");
+        var platformIncentives = fieldValue("platformIncentives", "[platform incentives]");
+        var userIncentives = fieldValue("userIncentives", "[user incentives]");
+        var incentiveConflicts = fieldValue("incentiveConflicts", "[incentive conflicts]");
+        var benefitAreas = checkedValues("benefitAreas", "[benefit areas]");
+        var benefits = fieldValue("benefits", "[benefit analysis]");
+        var harmAreas = checkedValues("harmAreas", "[risk areas]");
+        var harms = fieldValue("harms", "[harm analysis]");
+        var affectedGroups = fieldValue("affectedGroups", "[affected groups]");
+        var redesign = fieldValue("redesign", "[redesign idea]");
+        var redesignRationale = fieldValue("redesignRationale", "[redesign rationale and tradeoffs]");
+
+        var lines = [
+          "Academic Paragraph Outline: Platform Analysis of " + platform,
+          "",
+          "Paragraph 1 - Platform context and interface.",
+          "Topic sentence: " + platform + " can be analyzed as a digital platform in the category of " + type + ", used primarily by " + users + ", and its interface shapes how people act on the platform.",
+          "Evidence to develop: Main tasks: " + sentence(tasks) + " Interface signals: " + sentence(interfaceSignals) + " Interface details: " + sentence(interfaceEvidence),
+          "Analytical claim: The interface should be read as an argument about what the platform wants users to notice, repeat, avoid, or accept as normal.",
+          "",
+          "Paragraph 2 - Business model and incentives.",
+          "Topic sentence: The platform's business model matters because its revenue structure influences the design choices users experience.",
+          "Evidence to develop: Revenue or value sources: " + sentence(revenue) + " Business model: " + sentence(businessModel) + " Market position: " + sentence(marketPosition),
+          "Analytical claim: These economic priorities create incentives for the platform to encourage certain behaviors, forms of attention, or patterns of dependence.",
+          "",
+          "Paragraph 3 - Data practices and algorithmic features.",
+          "Topic sentence: The platform depends on data and automated systems that make some decisions visible while keeping other decisions difficult to inspect.",
+          "Evidence to develop: Data involved: " + sentence(dataTypes) + " Collection and use: " + sentence(dataPractices) + " User control and transparency: " + sentence(userControl) + " Algorithmic features: " + sentence(algorithmFeatures) + " Visibility: " + sentence(algorithmVisibility) + " Algorithmic evidence: " + sentence(algorithmEvidence),
+          "Analytical claim: Data collection and algorithmic organization influence what users see, what opportunities they receive, and how much agency they have.",
+          "",
+          "Paragraph 4 - User behaviors and platform incentives.",
+          "Topic sentence: User behavior on the platform emerges from a combination of interface design, social norms, and incentive structures.",
+          "Evidence to develop: Common behaviors: " + sentence(userBehaviors) + " Norms and pressures: " + sentence(communityNorms) + " Platform incentives: " + sentence(platformIncentives) + " User incentives: " + sentence(userIncentives) + " Tensions or tradeoffs: " + sentence(incentiveConflicts),
+          "Analytical claim: The platform is not only a neutral tool; it is an environment that organizes choices, rewards, and pressures.",
+          "",
+          "Paragraph 5 - Benefits, harms, and affected groups.",
+          "Topic sentence: A balanced platform analysis should explain both the value the platform creates and the harms or risks it can intensify.",
+          "Evidence to develop: Benefit areas: " + sentence(benefitAreas) + " Benefit analysis: " + sentence(benefits) + " Risk areas: " + sentence(harmAreas) + " Harm analysis: " + sentence(harms) + " Affected groups: " + sentence(affectedGroups),
+          "Analytical claim: The platform's social impact depends on how benefits and harms are distributed across different users and communities.",
+          "",
+          "Paragraph 6 - Redesign proposal.",
+          "Topic sentence: A stronger version of the platform would redesign one high-impact feature, rule, or data practice while recognizing practical tradeoffs.",
+          "Evidence to develop: Redesign: " + sentence(redesign) + " Rationale and tradeoffs: " + sentence(redesignRationale),
+          "Analytical claim: The best redesign is not simply more convenient; it should shift incentives, increase user agency, reduce harm, and preserve the platform's most defensible benefits."
+        ];
+
+        output.value = lines.join("\n");
+      }
+
+      function updateProgress() {
+        var requiredFields = Array.prototype.slice.call(document.querySelectorAll("[data-required]"));
+        var filledFields = requiredFields.filter(function (field) {
+          return field.value.trim().length > 0;
+        }).length;
+        var filledGroups = requiredGroups.filter(function (group) {
+          return document.querySelector('[data-group="' + group + '"]:checked');
+        }).length;
+        var total = requiredFields.length + requiredGroups.length;
+        var filled = filledFields + filledGroups;
+        var percent = Math.round((filled / total) * 100);
+
+        progressText.textContent = filled + " of " + total + " prompts started";
+        progressPercent.textContent = percent + "%";
+        progressBar.style.width = percent + "%";
+        progressMeter.setAttribute("aria-valuenow", String(percent));
+      }
+
+      function updateAll() {
+        generateOutline();
+        updateProgress();
+      }
+
+      function fallbackCopy() {
+        output.focus();
+        output.select();
+        try {
+          var successful = document.execCommand("copy");
+          return Promise.resolve(successful);
+        } catch (error) {
+          return Promise.resolve(false);
+        }
+      }
+
+      function copyResponse() {
+        var text = output.value;
+        copyStatus.textContent = "";
+
+        var copyPromise;
+        if (navigator.clipboard && window.isSecureContext) {
+          copyPromise = navigator.clipboard.writeText(text).then(function () {
+            return true;
+          }).catch(function () {
+            return fallbackCopy();
+          });
+        } else {
+          copyPromise = fallbackCopy();
+        }
+
+        copyPromise.then(function (successful) {
+          copyStatus.textContent = successful ? "Copied to clipboard." : "Copy failed. Select the outline text and copy manually.";
+        });
+      }
+
+      form.addEventListener("input", updateAll);
+      form.addEventListener("change", updateAll);
+      form.addEventListener("reset", function () {
+        window.setTimeout(function () {
+          updateAll();
+          copyStatus.textContent = "";
+        }, 0);
+      });
+      copyButton.addEventListener("click", copyResponse);
+
+      updateAll();
+    }());
+  </script>
+</body>
+</html>
